@@ -125,3 +125,28 @@ test_preds = final_model.predict(X_test)
 
 print(confusion_matrix(y_test, test_preds, labels=["ham", "spam"]))
 print(classification_report(y_test, test_preds, digits=3))
+
+errors = pd.DataFrame({
+    "message": X_test,
+    "actual": y_test,
+    "predicted": test_preds,
+})
+errors = errors[errors["actual"] != errors["predicted"]]
+
+for row in errors.itertuples():
+    print(f"\nactual={row.actual} predicted={row.predicted}")
+    print(row.message)
+
+from pathlib import Path
+import joblib
+
+Path("models").mkdir(exist_ok=True)
+joblib.dump(final_model, "models/spam_model.joblib")
+
+loaded_model = joblib.load("models/spam_model.joblib")
+
+samples = [
+    "Congratulations! You have won a prize. Call now to claim",
+    "I'll reach college by 10, wait for me",
+]
+print(loaded_model.predict(samples))
